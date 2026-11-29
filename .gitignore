@@ -1,0 +1,17 @@
+# Claim metadata, authentication and credentials
+*lease*
+*auth-v1*
+*token*
+goldbach-claim-receipt.json
+.env
+.env.*
+*.pem
+*.key
+
+# Lean build products, logs and Python caches
+*.olean
+*.ilean
+*.trace
+.lake/
+*.log
+__pycache__/

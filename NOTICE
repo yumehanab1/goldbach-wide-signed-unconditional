@@ -1,0 +1,24 @@
+Goldbach wide signed unconditional — research snapshots
+
+The two WideSignedUnconditional.lean files are unmodified exports of the
+research revisions identified in docs/SYSTEM_HANDOFF.md. Their common
+upstream is CGandGameEngineLearner/goldbach-proofs, revision
+c16478b4c27fe9257f19a85521c6ad0a4a918e52, licensed under the Apache
+License, Version 2.0 (see LICENSE). This notice accompanies the archive;
+the upstream project has no repository-wide NOTICE at that revision.
+
+All attribution and adaptation comments in the exported source files
+are retained. In particular, the later snapshot includes selected and
+adapted declarations from FixedModulusZeroClassSquare and
+BinaryShiftExceptionUnion. The density argument and its arithmetic
+components preserve credits to upstream contributors including muxkin
+(PR 2458), DFQDZZ (PR 316), XianWu18 (PR 207), wzhxzkk (PR 203),
+TH-0073 (PR 1810), DNZJSJ (PR 2486), 34245621 (PR 2511) and Esythium
+(PR 2512). The source comments also credit OpenAI's openai/math, Steve
+Hubbard's goldbach-lean, and identify original revisions and source files.
+README.md distinguishes the imported modules, excerpts, and references.
+
+Lean, Mathlib and the upstream community modules are dependencies, not
+bundled distributions. The upstream lean/vendor/grh-compact package is not
+included in this archive; its package-specific NOTICE remains with that
+package. The snapshots do not import ResearchSupport.GRH.
