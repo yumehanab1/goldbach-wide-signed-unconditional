@@ -27,9 +27,32 @@ $$
 | [`8276e84c` · 212,637 字节](snapshots/8276e84c/WideSignedUnconditional.lean) | `Riesz.full_budget` 将平滑的本原特征能量控制为 $C Y^{639/640}+4\,\mathrm{rightEnergy}(Y)$。未被幂节省吸收的是 $\Re\rho>7/8$ 的截断零点。|
 | [`99dda518` · 1,143,101 字节](snapshots/99dda518/WideSignedUnconditional.lean) | 保留早期归约；`strip_total` 又无条件控制了一段近 1 零点的能量。另有一条保留符号的路线：`Pole.pole_removed` 在原弧上将积分分为有理模型、零点与零点的配对，以及 $o(n)$ 误差。|
 
-**怎样用额外定理推出原题。** [`Riesz.of_seven_eighths`](snapshots/8276e84c/WideSignedUnconditional.lean#L3937) 的前提 `SevenEighths` 是：对每个正模数 $q$、每个 Dirichlet 特征 $\chi$ 和每个 $\Re s>7/8$ 的 $s$，除主特征的极点 $(\chi,s)=(1,1)$ 外，$L(s,\chi)\ne0$。有了这个前提，`rightEnergy` 为零，已有幂节省经平滑权、有限傅里叶移频和端点估计传回原来的硬截断积分。**本地 Lean 验证的是这个蕴含，不是前提本身。**
+### 全 Dirichlet GRH 直接推出原题下界
 
-**最新一步无条件消去了什么。** 令 $\eta=1/10000$，$d(Y)=\tfrac{125}{2}\log\log Y/\log Y$。在实际导子和截断高度下，将
+全 Dirichlet GRH 给出：对每个正模数 $q$ 和每个 Dirichlet 特征 $\chi$，在 $\Re s>1/2$ 上有 $L(s,\chi)\ne 0$（主特征在 $s=1$ 的极点除外）。把半平面缩到 $\Re s>7/8$，就得到了快照的 [`SevenEighths`](snapshots/8276e84c/WideSignedUnconditional.lean#L3905-L3906) 前提。只针对 $\zeta(s)$ 的黎曼猜想则没有给出非主特征的结论。
+
+这样，`rightEnergy` 中的零点集合为空，故 [`rightEnergy Y = 0`](snapshots/8276e84c/WideSignedUnconditional.lean#L3917)。[`Riesz.of_seven_eighths`](snapshots/8276e84c/WideSignedUnconditional.lean#L3937-L3941) 已把剩余的幂节省传回原题的硬截断积分 `band n`。下面这段带显式 GRH 前提的代码已在 Lean 4.36.0 检查通过：
+
+```lean
+import Conjectures.Goldbach.WideSignedUnconditional
+
+open GoldbachWideEnergy GoldbachWideEnergy.SmoothTransfer.CharacterMean
+
+theorem wideBand_of_GRH
+    (hGRH : ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (s : ℂ),
+      1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) :
+    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N, Even n →
+      -(ε * (n : ℝ)) ≤ (band n).re := by
+  apply Riesz.of_seven_eighths
+  intro q _ χ s hs hpole
+  exact hGRH q χ s (lt_trans (by norm_num) hs) (not_and_or.mp hpole)
+```
+
+在允许 `import ResearchSupport.GRH` 的工程里，上游导出的 [`LFunction_ne_zero_of_half_lt_re`][grh-thm] 正好具有 [`hGRH` 的类型][grh-type]，因此调用就是 `wideBand_of_GRH LFunction_ne_zero_of_half_lt_re`。归档基线的[研究台规则][grh-rule]暂停了 GRH 核验；本题要求的仍是**不引用 GRH** 的下界。
+
+### 无条件归约消去了一段近 1 零点的能量
+
+令 $\eta=1/10000$，$d(Y)=\tfrac{125}{2}\log\log Y/\log Y$。在实际导子和截断高度下，将
 
 $$
 1-\eta\ \le\ \Re\rho\ \le\ 1-d(Y)
@@ -60,6 +83,9 @@ $$
 许可：[上游 Apache License 2.0 原文](LICENSE)；来源与署名见 [NOTICE](NOTICE) 及 Lean 文件中保留的原注。
 
 [base]: https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/c16478b4c27fe9257f19a85521c6ad0a4a918e52
+[grh-thm]: https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/c16478b4c27fe9257f19a85521c6ad0a4a918e52/lean/ResearchSupport/GRHSource/Main.lean#L8
+[grh-type]: https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/c16478b4c27fe9257f19a85521c6ad0a4a918e52/lean/ResearchSupport/GRHSource/Statements.lean#L6-L8
+[grh-rule]: https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/c16478b4c27fe9257f19a85521c6ad0a4a918e52/deploy/join-zh.txt#L50
 [manifest]: https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/c16478b4c27fe9257f19a85521c6ad0a4a918e52/lean/lake-manifest.json
 [zones]: https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/c16478b4c27fe9257f19a85521c6ad0a4a918e52/lean/Conjectures/Goldbach/FrontierGrhMediumZones.lean
 [selberg]: https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/c16478b4c27fe9257f19a85521c6ad0a4a918e52/lean/Conjectures/Goldbach/SelbergSharpLargeSieve.lean
